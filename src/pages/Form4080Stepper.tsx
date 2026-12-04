@@ -93,92 +93,98 @@ export function Form4080Stepper() {
       ) : null}
 
       {step === 1 ? (
-        <StepCard title="Planned Load Distribution" text="Enter each planned pallet." icon={palletIcon}>
-          {plan.rows.map((row) => (
-            <div className="mission-row" key={row.id}>
-              <div className="cargo-row plan-row-load">
-                <PlanField id={`${row.id}-station`} label="Station" value={row.station || ""} onChange={(station) => updateRow(row.id, { station })} />
-                <PlanField id={`${row.id}-position`} label="Pallet position" value={row.position} onChange={(position) => updateRow(row.id, { position })} />
-                <PlanField id={`${row.id}-id`} label="Identification" value={row.identification} onChange={(identification) => updateRow(row.id, { identification })} />
-                <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateRow(row.id, { destination })} />
-                <PlanField id={`${row.id}-location`} label="Location" value={row.location || ""} onChange={(location) => updateRow(row.id, { location })} />
+        <>
+          {plan.rows.map((row, index) => (
+            <StepCard key={row.id} title={`Pallet ${index + 1}`} text="Enter the planned pallet." icon={palletIcon}>
+              <div className="mission-row">
+                <div className="cargo-row plan-row-load">
+                  <PlanField id={`${row.id}-station`} label="Station" value={row.station || ""} onChange={(station) => updateRow(row.id, { station })} />
+                  <PlanField id={`${row.id}-position`} label="Pallet position" value={row.position} onChange={(position) => updateRow(row.id, { position })} />
+                  <PlanField id={`${row.id}-id`} label="Identification" value={row.identification} onChange={(identification) => updateRow(row.id, { identification })} />
+                  <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateRow(row.id, { destination })} />
+                  <PlanField id={`${row.id}-location`} label="Location" value={row.location || ""} onChange={(location) => updateRow(row.id, { location })} />
+                </div>
+                <div className="cargo-row plan-row-measures">
+                  <PlanField id={`${row.id}-weight`} label="Gross weight" type="number" value={row.grossWeight ? String(row.grossWeight) : ""} onChange={(value) => updateRow(row.id, { grossWeight: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-moment`} label="Moments" type="number" value={row.moment ? String(row.moment) : ""} onChange={(value) => updateRow(row.id, { moment: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-special`} label="Special handling" checked={row.specialHandling} onCheck={(specialHandling) => updateRow(row.id, { specialHandling })} check />
+                </div>
               </div>
-              <div className="cargo-row plan-row-measures">
-                <PlanField id={`${row.id}-weight`} label="Gross weight" type="number" value={row.grossWeight ? String(row.grossWeight) : ""} onChange={(value) => updateRow(row.id, { grossWeight: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-moment`} label="Moments" type="number" value={row.moment ? String(row.moment) : ""} onChange={(value) => updateRow(row.id, { moment: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-special`} label="Special handling" checked={row.specialHandling} onCheck={(specialHandling) => updateRow(row.id, { specialHandling })} check />
-              </div>
-            </div>
+            </StepCard>
           ))}
           <RowActions
-              addLabel="Add pallet"
-              removeLabel="Remove pallet"
-              count={plan.rows.length}
-              onAdd={() => patch({ rows: [...plan.rows, emptyRow()] })}
-              onRemove={() => patch({ rows: plan.rows.slice(0, -1) })}
-              note={
-                <>
-                  <span>
-                    Cargo weight <strong>{total.toLocaleString("en-US")} lb</strong>
-                    {acl > 0 ? ` of ${acl.toLocaleString("en-US")} lb ACL` : ""}
-                  </span>
-                  <span>
-                    Special handling totals <strong>{specialCount}</strong>
-                  </span>
-                </>
-              }
-            />
-        </StepCard>
+            addLabel="Add pallet"
+            removeLabel="Remove pallet"
+            count={plan.rows.length}
+            onAdd={() => patch({ rows: [...plan.rows, emptyRow()] })}
+            onRemove={() => patch({ rows: plan.rows.slice(0, -1) })}
+            note={
+              <>
+                <span>
+                  Cargo weight <strong>{total.toLocaleString("en-US")} lb</strong>
+                  {acl > 0 ? ` of ${acl.toLocaleString("en-US")} lb ACL` : ""}
+                </span>
+                <span>
+                  Special handling totals <strong>{specialCount}</strong>
+                </span>
+              </>
+            }
+          />
+        </>
       ) : null}
 
       {step === 2 ? (
-        <StepCard title="Belly Compartment" text="747, DC 10, and MD 11 positions." icon={bellyIcon}>
-          {bellyWide.map((row) => (
-            <div className="mission-row" key={row.id}>
-              <div className="cargo-row plan-row-belly">
-                <PlanField id={`${row.id}-position`} label="Position" value={row.position} onChange={(position) => updateWide(row.id, { position })} />
-                <PlanField id={`${row.id}-id`} label="Identification" value={row.identification} onChange={(identification) => updateWide(row.id, { identification })} />
-                <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateWide(row.id, { destination })} />
-                <PlanField id={`${row.id}-location`} label="Location" value={row.location} onChange={(location) => updateWide(row.id, { location })} />
+        <>
+          {bellyWide.map((row, index) => (
+            <StepCard key={row.id} title={`Belly position ${index + 1}`} text="747, DC 10, and MD 11 positions." icon={bellyIcon}>
+              <div className="mission-row">
+                <div className="cargo-row plan-row-belly">
+                  <PlanField id={`${row.id}-position`} label="Position" value={row.position} onChange={(position) => updateWide(row.id, { position })} />
+                  <PlanField id={`${row.id}-id`} label="Identification" value={row.identification} onChange={(identification) => updateWide(row.id, { identification })} />
+                  <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateWide(row.id, { destination })} />
+                  <PlanField id={`${row.id}-location`} label="Location" value={row.location} onChange={(location) => updateWide(row.id, { location })} />
+                </div>
+                <div className="cargo-row plan-row-measures">
+                  <PlanField id={`${row.id}-weight`} label="Gross weight" type="number" value={row.grossWeight ? String(row.grossWeight) : ""} onChange={(value) => updateWide(row.id, { grossWeight: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-moment`} label="Moments" type="number" value={row.moment ? String(row.moment) : ""} onChange={(value) => updateWide(row.id, { moment: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-special`} label="Special edition" checked={row.specialHandling} onCheck={(specialHandling) => updateWide(row.id, { specialHandling })} check />
+                </div>
               </div>
-              <div className="cargo-row plan-row-measures">
-                <PlanField id={`${row.id}-weight`} label="Gross weight" type="number" value={row.grossWeight ? String(row.grossWeight) : ""} onChange={(value) => updateWide(row.id, { grossWeight: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-moment`} label="Moments" type="number" value={row.moment ? String(row.moment) : ""} onChange={(value) => updateWide(row.id, { moment: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-special`} label="Special edition" checked={row.specialHandling} onCheck={(specialHandling) => updateWide(row.id, { specialHandling })} check />
-              </div>
-            </div>
+            </StepCard>
           ))}
           <RowActions
-              addLabel="Add belly position"
-              removeLabel="Remove belly position"
-              count={bellyWide.length}
-              onAdd={() => patch({ bellyWide: [...bellyWide, emptyBellyWide()] })}
-              onRemove={() => patch({ bellyWide: bellyWide.slice(0, -1) })}
-            />
-        </StepCard>
+            addLabel="Add belly position"
+            removeLabel="Remove belly position"
+            count={bellyWide.length}
+            onAdd={() => patch({ bellyWide: [...bellyWide, emptyBellyWide()] })}
+            onRemove={() => patch({ bellyWide: bellyWide.slice(0, -1) })}
+          />
+        </>
       ) : null}
 
       {step === 3 ? (
-        <StepCard title="Belly Compartment" text="DC 8 and 707 items." icon={bellyIcon}>
-          {bellyNarrow.map((row) => (
-            <div className="mission-row" key={row.id}>
-              <div className="cargo-row plan-row-narrow">
-                <PlanField id={`${row.id}-location`} label="Location" value={row.location} onChange={(location) => updateNarrow(row.id, { location })} />
-                <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateNarrow(row.id, { destination })} />
-                <PlanField id={`${row.id}-weight`} label="Weight" type="number" value={row.weight ? String(row.weight) : ""} onChange={(value) => updateNarrow(row.id, { weight: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-cube`} label="Cube" type="number" value={row.cube ? String(row.cube) : ""} onChange={(value) => updateNarrow(row.id, { cube: Number(value) || 0 })} />
-                <PlanField id={`${row.id}-special`} label="Special edition" checked={row.specialHandling} onCheck={(specialHandling) => updateNarrow(row.id, { specialHandling })} check />
+        <>
+          {bellyNarrow.map((row, index) => (
+            <StepCard key={row.id} title={`Belly item ${index + 1}`} text="DC 8 and 707 items." icon={bellyIcon}>
+              <div className="mission-row">
+                <div className="cargo-row plan-row-narrow">
+                  <PlanField id={`${row.id}-location`} label="Location" value={row.location} onChange={(location) => updateNarrow(row.id, { location })} />
+                  <PlanField id={`${row.id}-dest`} label="Destination" value={row.destination} onChange={(destination) => updateNarrow(row.id, { destination })} />
+                  <PlanField id={`${row.id}-weight`} label="Weight" type="number" value={row.weight ? String(row.weight) : ""} onChange={(value) => updateNarrow(row.id, { weight: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-cube`} label="Cube" type="number" value={row.cube ? String(row.cube) : ""} onChange={(value) => updateNarrow(row.id, { cube: Number(value) || 0 })} />
+                  <PlanField id={`${row.id}-special`} label="Special edition" checked={row.specialHandling} onCheck={(specialHandling) => updateNarrow(row.id, { specialHandling })} check />
+                </div>
               </div>
-            </div>
+            </StepCard>
           ))}
           <RowActions
-              addLabel="Add belly item"
-              removeLabel="Remove belly item"
-              count={bellyNarrow.length}
-              onAdd={() => patch({ bellyNarrow: [...bellyNarrow, emptyBellyNarrow()] })}
-              onRemove={() => patch({ bellyNarrow: bellyNarrow.slice(0, -1) })}
-            />
-        </StepCard>
+            addLabel="Add belly item"
+            removeLabel="Remove belly item"
+            count={bellyNarrow.length}
+            onAdd={() => patch({ bellyNarrow: [...bellyNarrow, emptyBellyNarrow()] })}
+            onRemove={() => patch({ bellyNarrow: bellyNarrow.slice(0, -1) })}
+          />
+        </>
       ) : null}
 
       {step === 4 ? (

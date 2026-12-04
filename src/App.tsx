@@ -3,6 +3,7 @@ import { AppHeader } from "./components/AppHeader";
 import { ClassificationBanner } from "./components/ClassificationBanner";
 import { AircraftLoadPlanForm } from "./pages/AircraftLoadPlan";
 import { AirliftStep } from "./pages/AirliftStep";
+import { Form1384 } from "./pages/Form1384";
 import { Form1385 } from "./pages/Form1385";
 import { Form1387 } from "./pages/Form1387";
 import { Form13872 } from "./pages/Form13872";
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/form-catalog" element={<FormCatalog />} />
           <Route path="/load-plans/:id" element={<Form4080Stepper />} />
           <Route path="/load-plans/:id/4080-stepper" element={<Legacy4080Redirect />} />
+          <Route path="/load-plans/:id/tcmd" element={<Form1384 />} />
           <Route path="/load-plans/:id/cargo-manifests" element={<Form1385 />} />
           <Route path="/load-plans/:id/military-shipment-label" element={<Form1387 />} />
           <Route path="/load-plans/:id/special-services-label" element={<Form13872 />} />

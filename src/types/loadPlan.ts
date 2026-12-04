@@ -207,6 +207,84 @@ export interface CargoManifest {
   receivingAgent: string;
 }
 
+export interface TcmdStop {
+  transshipPoint: string;
+  dateRec: string;
+  bayWhse: string;
+  dateShpd: string;
+  modeCarrier: string;
+  flightDocNo: string;
+  ref: string;
+  stowLoc: string;
+  split: string;
+  condition: string;
+  signatureRemarks: string;
+}
+
+export interface TcmdTrailer {
+  id: string;
+  docId: string;
+  container: string;
+  consignor: string;
+  commAbbr: string;
+  consignorOther: string;
+  commodity: string;
+  voyNo: string;
+  airDim: string;
+  poe: string;
+  pod: string;
+  mode: string;
+  typePack: string;
+  tcn: string;
+  consignee: string;
+  priority: string;
+  remarks: string;
+  rdd: string;
+  project: string;
+  stowLoc: string;
+  shipped: string;
+  eta: string;
+  tac: string;
+  additionalRemarks: string;
+  pieces: string;
+  weight: string;
+  cube: string;
+}
+
+export interface Tcmd {
+  docId: string;
+  trailerCtr: string;
+  consignor: string;
+  commodity: string;
+  airDim: string;
+  poe: string;
+  pod: string;
+  mode: string;
+  pack: string;
+  tcn: string;
+  consignee: string;
+  priority: string;
+  rdd: string;
+  project: string;
+  dateShipped: string;
+  eta: string;
+  transAcct: string;
+  carrier: string;
+  flightDocNo: string;
+  ref: string;
+  remarks: string;
+  pieces: string;
+  weight: string;
+  cube: string;
+  stops: TcmdStop[];
+  receiptConsignee: string;
+  dateReceived: string;
+  receiptSignature: string;
+  condition: string;
+  receiptRemarks: string;
+  trailers: TcmdTrailer[];
+}
+
 export interface PalletIdentifier {
   palletId: string;
   aircraftConfiguration: string;
@@ -445,6 +523,7 @@ export interface AirliftPacket {
   inspection: JointInspection;
   packingList: PackingList;
   cargoManifest: CargoManifest;
+  tcmd: Tcmd;
   palletIdentifier: PalletIdentifier;
   airRequest: AirRequest;
   shipmentLabel: ShipmentLabel;
@@ -468,6 +547,7 @@ export interface PacketStep {
 export const PACKET_STEPS: PacketStep[] = [
   { slug: "", title: "AF Form 4080", short: "Load plan", built: true },
   { slug: "cargo-manifests", title: "DD Form 1385", short: "Cargo Manifests", built: true },
+  { slug: "tcmd", title: "DD Form 1384", short: "Transportation Control and Movement Document", built: true },
   { slug: "joint-airlift-inspection", title: "DD Form 2133", short: "Joint Airlift Inspection", built: true },
   { slug: "air-passenger-cargo-request", title: "DD Form 2768", short: "Military Air Passenger/Cargo Request", built: true },
   { slug: "pallet-identifier", title: "DD Form 2775", short: "Pallet Identifier", built: true },

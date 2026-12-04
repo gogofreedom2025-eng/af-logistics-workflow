@@ -16,6 +16,9 @@ import type {
   AirRequestSigner,
   CargoManifest,
   CargoManifestRow,
+  Tcmd,
+  TcmdStop,
+  TcmdTrailer,
   PalletIdentifier,
   ShipmentLabel,
   SpecialHandling,
@@ -674,6 +677,205 @@ export function withCargoManifest(value: CargoManifest | undefined): CargoManife
   };
 }
 
+function emptyTcmdStop(): TcmdStop {
+  return {
+    transshipPoint: "",
+    dateRec: "",
+    bayWhse: "",
+    dateShpd: "",
+    modeCarrier: "",
+    flightDocNo: "",
+    ref: "",
+    stowLoc: "",
+    split: "",
+    condition: "",
+    signatureRemarks: "",
+  };
+}
+
+function blankTcmdTrailer(): Omit<TcmdTrailer, "id"> {
+  return {
+    docId: "",
+    container: "",
+    consignor: "",
+    commAbbr: "",
+    consignorOther: "",
+    commodity: "",
+    voyNo: "",
+    airDim: "",
+    poe: "",
+    pod: "",
+    mode: "",
+    typePack: "",
+    tcn: "",
+    consignee: "",
+    priority: "",
+    remarks: "",
+    rdd: "",
+    project: "",
+    stowLoc: "",
+    shipped: "",
+    eta: "",
+    tac: "",
+    additionalRemarks: "",
+    pieces: "",
+    weight: "",
+    cube: "",
+  };
+}
+
+export function emptyTcmdTrailer(): TcmdTrailer {
+  return { id: newId("trl"), ...blankTcmdTrailer() };
+}
+
+function normalizeTcmdTrailer(trailer: Partial<TcmdTrailer> | undefined, fallbackId: string): TcmdTrailer {
+  return { ...blankTcmdTrailer(), ...trailer, id: trailer?.id || fallbackId };
+}
+
+type LegacyTcmdTrailer = {
+  trailerDocId?: string;
+  trailerContainer?: string;
+  trailerConsignor?: string;
+  commAbbr?: string;
+  consignorOther?: string;
+  trailerCommodity?: string;
+  voyNo?: string;
+  trailerAirDim?: string;
+  trailerPoe?: string;
+  trailerPod?: string;
+  trailerMode?: string;
+  typePack?: string;
+  trailerTcn?: string;
+  trailerConsignee?: string;
+  trailerPriority?: string;
+  trailerRemarks?: string;
+  trailerRdd?: string;
+  trailerProject?: string;
+  trailerStowLoc?: string;
+  trailerShipped?: string;
+  trailerEta?: string;
+  tac?: string;
+  additionalRemarks?: string;
+  trailerPieces?: string;
+  trailerWeight?: string;
+  trailerCube?: string;
+};
+
+function trailerFromLegacy(value: LegacyTcmdTrailer): TcmdTrailer {
+  return normalizeTcmdTrailer(
+    {
+      id: "trailer-1",
+      docId: value.trailerDocId ?? "",
+      container: value.trailerContainer ?? "",
+      consignor: value.trailerConsignor ?? "",
+      commAbbr: value.commAbbr ?? "",
+      consignorOther: value.consignorOther ?? "",
+      commodity: value.trailerCommodity ?? "",
+      voyNo: value.voyNo ?? "",
+      airDim: value.trailerAirDim ?? "",
+      poe: value.trailerPoe ?? "",
+      pod: value.trailerPod ?? "",
+      mode: value.trailerMode ?? "",
+      typePack: value.typePack ?? "",
+      tcn: value.trailerTcn ?? "",
+      consignee: value.trailerConsignee ?? "",
+      priority: value.trailerPriority ?? "",
+      remarks: value.trailerRemarks ?? "",
+      rdd: value.trailerRdd ?? "",
+      project: value.trailerProject ?? "",
+      stowLoc: value.trailerStowLoc ?? "",
+      shipped: value.trailerShipped ?? "",
+      eta: value.trailerEta ?? "",
+      tac: value.tac ?? "",
+      additionalRemarks: value.additionalRemarks ?? "",
+      pieces: value.trailerPieces ?? "",
+      weight: value.trailerWeight ?? "",
+      cube: value.trailerCube ?? "",
+    },
+    "trailer-1",
+  );
+}
+
+export function emptyTcmd(): Tcmd {
+  return {
+    docId: "",
+    trailerCtr: "",
+    consignor: "",
+    commodity: "",
+    airDim: "",
+    poe: "",
+    pod: "",
+    mode: "",
+    pack: "",
+    tcn: "",
+    consignee: "",
+    priority: "",
+    rdd: "",
+    project: "",
+    dateShipped: "",
+    eta: "",
+    transAcct: "",
+    carrier: "",
+    flightDocNo: "",
+    ref: "",
+    remarks: "",
+    pieces: "",
+    weight: "",
+    cube: "",
+    stops: [emptyTcmdStop(), emptyTcmdStop(), emptyTcmdStop()],
+    receiptConsignee: "",
+    dateReceived: "",
+    receiptSignature: "",
+    condition: "",
+    receiptRemarks: "",
+    trailers: [emptyTcmdTrailer()],
+  };
+}
+
+export function withTcmd(value: Tcmd | undefined): Tcmd {
+  const base = emptyTcmd();
+  if (!value) return base;
+  const stored = value as Tcmd & LegacyTcmdTrailer & { trailers?: Partial<TcmdTrailer>[] };
+  const stops = [0, 1, 2].map((index) => ({ ...emptyTcmdStop(), ...stored.stops?.[index] }));
+  const trailers = stored.trailers?.length
+    ? stored.trailers.map((trailer, index) => normalizeTcmdTrailer(trailer, `trailer-${index + 1}`))
+    : [trailerFromLegacy(stored)];
+  return {
+    ...base,
+    docId: stored.docId ?? "",
+    trailerCtr: stored.trailerCtr ?? "",
+    consignor: stored.consignor ?? "",
+    commodity: stored.commodity ?? "",
+    airDim: stored.airDim ?? "",
+    poe: stored.poe ?? "",
+    pod: stored.pod ?? "",
+    mode: stored.mode ?? "",
+    pack: stored.pack ?? "",
+    tcn: stored.tcn ?? "",
+    consignee: stored.consignee ?? "",
+    priority: stored.priority ?? "",
+    rdd: stored.rdd ?? "",
+    project: stored.project ?? "",
+    dateShipped: stored.dateShipped ?? "",
+    eta: stored.eta ?? "",
+    transAcct: stored.transAcct ?? "",
+    carrier: stored.carrier ?? "",
+    flightDocNo: stored.flightDocNo ?? "",
+    ref: stored.ref ?? "",
+    remarks: stored.remarks ?? "",
+    pieces: stored.pieces ?? "",
+    weight: stored.weight ?? "",
+    cube: stored.cube ?? "",
+    receiptConsignee: stored.receiptConsignee ?? "",
+    dateReceived: stored.dateReceived ?? "",
+    receiptSignature: stored.receiptSignature ?? "",
+    condition: stored.condition ?? "",
+    receiptRemarks: stored.receiptRemarks ?? "",
+    stops,
+    trailers,
+  };
+}
+
 export function emptyPackingListRow(): PackingListRow {
   return {
     id: newId("box"),
@@ -771,6 +973,7 @@ export function createBlankLoadPlan(): AirliftPacket {
     inspection: emptyInspection(),
     packingList: emptyPackingList(),
     cargoManifest: emptyCargoManifest(),
+    tcmd: emptyTcmd(),
     palletIdentifier: emptyPalletIdentifier(),
     airRequest: emptyAirRequest(),
     shipmentLabel: emptyShipmentLabel(),
@@ -888,6 +1091,7 @@ export function withLoadPlan(plan: AirliftPacket): AirliftPacket {
     inspection: withInspection(plan.inspection),
     packingList: withPackingList(plan.packingList),
     cargoManifest: withCargoManifest(plan.cargoManifest),
+    tcmd: withTcmd(plan.tcmd),
     palletIdentifier: withPalletIdentifier(plan.palletIdentifier),
     airRequest: withAirRequest(plan.airRequest),
     shipmentLabel: withShipmentLabel(plan.shipmentLabel),

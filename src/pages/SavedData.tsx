@@ -4,6 +4,7 @@ import type { AirliftPacket } from "../types/loadPlan";
 
 const FORM_FIELD: Record<string, keyof AirliftPacket> = {
   "cargo-manifests": "cargoManifest",
+  tcmd: "tcmd",
   "joint-airlift-inspection": "inspection",
   "pallet-identifier": "palletIdentifier",
   "dangerous-cargo-load-list": "dangerousCargo",
@@ -20,6 +21,7 @@ const OTHER_FORMS: (keyof AirliftPacket)[] = [
   "inspection",
   "packingList",
   "cargoManifest",
+  "tcmd",
   "palletIdentifier",
   "airRequest",
   "shipmentLabel",

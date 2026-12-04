@@ -462,6 +462,22 @@ body,
   grid-template-columns: 1.5fr 1.1fr 0.9fr 0.9fr;
 }
 
+.worksheet-row.cols-tcmd-id {
+  grid-template-columns: 0.55fr 0.7fr 1.5fr 2fr;
+}
+
+.worksheet-row.cols-tcmd-air {
+  grid-template-columns: 1.25fr 1.5fr 2fr;
+}
+
+.worksheet-row.cols-tcmd-pri {
+  grid-template-columns: 0.55fr 0.7fr 1.167fr 1.167fr 1.166fr;
+}
+
+.worksheet-row.cols-tcmd-acct {
+  grid-template-columns: 1.25fr 1.167fr 1.167fr 1.166fr;
+}
+
 .worksheet-row.cols-5 {
   grid-template-columns: 1.3fr 0.8fr 1.3fr 1fr 0.9fr;
   border-top: 1px solid #1b1b1b;
@@ -875,24 +891,47 @@ body,
 
 .cargo-row-id {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr 1.6fr;
+  grid-template-columns: 6fr 4fr 8fr;
 }
 
 .cargo-detail-scroll {
-  overflow-x: auto;
   border-top: 1px solid #1b1b1b;
 }
 
 .cargo-row-detail {
   display: grid;
-  grid-template-columns: repeat(7, minmax(6.5rem, 1fr));
-  min-width: 46rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .cargo-row-notes {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  grid-template-columns: 6fr 12fr;
+  align-items: stretch;
   border-top: 1px solid #1b1b1b;
+}
+
+.cargo-notes-stack {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #1b1b1b;
+}
+
+.cargo-notes-stack .cargo-field {
+  border-right: none;
+}
+
+.cargo-notes-stack .cargo-field + .cargo-field {
+  border-top: 1px solid #1b1b1b;
+}
+
+.cargo-row-notes > .cargo-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.cargo-row-notes > .cargo-field .usa-textarea {
+  flex: 1 1 auto;
+  min-height: 8rem;
 }
 
 .cargo-row-cert {
@@ -1117,6 +1156,8 @@ body,
 
 @media (max-width: 48rem) {
   .cargo-row-id,
+  .cargo-row-detail,
+  .cargo-row-notes,
   .cargo-row-cert,
   .plan-row-load,
   .plan-row-belly,
@@ -1171,7 +1212,14 @@ body,
     display: none;
   }
 
+  .cargo-notes-stack {
+    border-right: none;
+    border-bottom: 1px solid #dfe1e2;
+  }
+
   .cargo-row-id .cargo-field,
+  .cargo-row-detail .cargo-field,
+  .cargo-row-notes .cargo-field,
   .cargo-row-cert .cargo-field,
   .plan-row-load .cargo-field,
   .plan-row-belly .cargo-field,
@@ -1184,6 +1232,8 @@ body,
   }
 
   .cargo-row-id .cargo-field:not(:last-child),
+  .cargo-row-detail .cargo-field:not(:last-child),
+  .cargo-row-notes .cargo-field:not(:last-child),
   .cargo-row-cert .cargo-field:not(:last-child),
   .plan-row-load .cargo-field:not(:last-child),
   .plan-row-belly .cargo-field:not(:last-child),
@@ -1236,6 +1286,10 @@ body,
   .worksheet-row.cols-even-5,
   .worksheet-row.cols-load-head,
   .worksheet-row.cols-4,
+  .worksheet-row.cols-tcmd-id,
+  .worksheet-row.cols-tcmd-air,
+  .worksheet-row.cols-tcmd-pri,
+  .worksheet-row.cols-tcmd-acct,
   .worksheet-row.cols-5,
   .worksheet-row.pallet-lower,
   .worksheet-row.label-lower,
@@ -1259,6 +1313,10 @@ body,
   gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
+  margin-top: 1rem;
+}
+
+.mission-card + .mission-card {
   margin-top: 1rem;
 }
 

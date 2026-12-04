@@ -138,10 +138,10 @@ function DangerousCargoForm({
       ) : null}
 
       {step === 1 ? (
-      <div className="section-card worksheet-sheet sheet-frame">
-        <StepHead title="Cargo" text="Enter each dangerous cargo line." icon={boxIcon} />
-        {cargo.rows.map((row) => (
-          <div className="sheet-block" key={row.id}>
+      <>
+        {cargo.rows.map((row, index) => (
+          <div className="section-card worksheet-sheet sheet-frame" key={row.id}>
+            <StepHead title={`Cargo ${index + 1}`} text="Enter the dangerous cargo line." icon={boxIcon} />
             <div className="cargo-row cargo-row-id">
               <CargoField
                 id={`${row.id}-tcn`}
@@ -170,18 +170,20 @@ function DangerousCargoForm({
                 <CargoField id={`${row.id}-group`} label="16. Packing group" value={row.packingGroup} onChange={(packingGroup) => updateRow(row.id, { packingGroup })} />
                 <CargoField id={`${row.id}-pack`} label="17. Type pack" value={row.typePack} onChange={(typePack) => updateRow(row.id, { typePack })} />
                 <CargoField id={`${row.id}-pieces`} label="18. Pieces" value={row.pieces} onChange={(pieces) => updateRow(row.id, { pieces })} />
-                <CargoField id={`${row.id}-weight`} label="19. Weight: kgs" note="(lbs)" value={row.weight} onChange={(weight) => updateRow(row.id, { weight })} />
-                <CargoField id={`${row.id}-cube`} label="20. Cube: m3" note="(ft3)" value={row.cube} onChange={(cube) => updateRow(row.id, { cube })} />
               </div>
             </div>
             <div className="cargo-row cargo-row-notes">
-              <CargoField
-                id={`${row.id}-new`}
-                label="21. Net explosive weight, kgs"
-                note="(lbs)"
-                value={row.netExplosiveWeight}
-                onChange={(netExplosiveWeight) => updateRow(row.id, { netExplosiveWeight })}
-              />
+              <div className="cargo-notes-stack">
+                <CargoField id={`${row.id}-weight`} label="19. Weight: kgs" note="(lbs)" value={row.weight} onChange={(weight) => updateRow(row.id, { weight })} />
+                <CargoField id={`${row.id}-cube`} label="20. Cube: m3" note="(ft3)" value={row.cube} onChange={(cube) => updateRow(row.id, { cube })} />
+                <CargoField
+                  id={`${row.id}-new`}
+                  label="21. Net explosive weight, kgs"
+                  note="(lbs)"
+                  value={row.netExplosiveWeight}
+                  onChange={(netExplosiveWeight) => updateRow(row.id, { netExplosiveWeight })}
+                />
+              </div>
               <CargoField
                 id={`${row.id}-remarks`}
                 label="22. Remarks"
@@ -195,15 +197,15 @@ function DangerousCargoForm({
         ))}
         <div className="actions-row">
           <button type="button" className="usa-button stepper-add" onClick={() => patchCargo({ rows: [...cargo.rows, emptyDangerousCargoRow()] })}>
-            Add row
+            Add cargo
           </button>
           {cargo.rows.length > 1 ? (
             <button type="button" className="usa-button stepper-remove" onClick={() => patchCargo({ rows: cargo.rows.slice(0, -1) })}>
-              Remove row
+              Remove cargo
             </button>
           ) : null}
         </div>
-      </div>
+      </>
       ) : null}
 
       {step === 2 ? (
