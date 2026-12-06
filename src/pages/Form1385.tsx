@@ -49,7 +49,6 @@ function CargoManifestForm({
         title="Cargo Manifest"
         form="DD Form 1385"
         note="Replaces edition of 1 Apr 66 which may be used"
-        savedAt={plan.savedAt}
       />
       <FormStepper steps={STEPS} step={step} onStep={setStep} />
 

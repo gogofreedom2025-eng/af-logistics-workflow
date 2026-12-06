@@ -34,7 +34,7 @@ function ShipmentLabelForm({
 
   return (
     <div className="page-wrap soft-form">
-      <FormBanner title="Military Shipment Label" form="DD Form 1387" savedAt={plan.savedAt} />
+      <FormBanner title="Military Shipment Label" form="DD Form 1387" />
 
       <div className="section-card worksheet-sheet sheet-frame worksheet-grid">
         <div className="worksheet-row cols-quarter-end">

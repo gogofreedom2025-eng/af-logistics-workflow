@@ -1,16 +1,4 @@
-import { formatSavedAt } from "../data/loadPlan";
-
-export function FormBanner({
-  title,
-  form,
-  note,
-  savedAt,
-}: {
-  title: string;
-  form: string;
-  note?: string;
-  savedAt?: string;
-}) {
+export function FormBanner({ title, form, note }: { title: string; form: string; note?: string }) {
   return (
     <div className="form-banner">
       <div className="form-header">
@@ -23,7 +11,6 @@ export function FormBanner({
         </svg>
         <span className="form-header-badge">{form}</span>
       </div>
-      {savedAt ? <p className="form-saved">Saved {formatSavedAt(savedAt)}</p> : null}
     </div>
   );
 }

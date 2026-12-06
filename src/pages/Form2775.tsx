@@ -39,7 +39,6 @@ function PalletIdentifierForm({
         title="Pallet Identifier"
         form="DD Form 2775"
         note="Prescribed by DTR 4500.9-R"
-        savedAt={plan.savedAt}
       />
 
       <div className="section-card worksheet-sheet sheet-frame worksheet-grid">

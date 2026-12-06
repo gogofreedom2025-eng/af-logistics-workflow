@@ -20,6 +20,7 @@ import type {
   TcmdStop,
   TcmdTrailer,
   PalletIdentifier,
+  ShipmentAuditEntry,
   ShipmentLabel,
   SpecialHandling,
   AircraftLoadLine,
@@ -276,8 +277,39 @@ export function withSampleInspection(plan: AirliftPacket): AirliftPacket {
   return { ...plan, inspection: sampleInspection() };
 }
 
+function shipmentFormSlugs(plan: AirliftPacket): string[] {
+  if (Array.isArray(plan.formSlugs)) return plan.formSlugs;
+  if (plan.savedAt) return [plan.savedSlug ?? ""];
+  return [];
+}
+
+function shipmentAudit(plan: AirliftPacket): ShipmentAuditEntry[] {
+  const stored = plan as AirliftPacket & { comments?: ShipmentAuditEntry[] };
+  const entries = Array.isArray(plan.audit) ? plan.audit : stored.comments;
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => ({
+    id: entry.id,
+    kind: entry.kind === "submitted" || entry.kind === "note" ? entry.kind : "sent-back",
+    author: entry.author ?? "",
+    text: entry.text ?? "",
+    at: entry.at ?? "",
+  }));
+}
+
+export function withShipment(plan: AirliftPacket): AirliftPacket {
+  return {
+    ...plan,
+    shipmentName: plan.shipmentName ?? "",
+    userName: plan.userName ?? "",
+    formSlugs: shipmentFormSlugs(plan),
+    submittedAt: plan.submittedAt ?? "",
+    returnedAt: plan.returnedAt ?? "",
+    audit: shipmentAudit(plan),
+  };
+}
+
 export function withStoredPlan(plan: AirliftPacket): AirliftPacket {
-  return withSampleInspection(withSampleDangerousCargo(plan));
+  return withShipment(withSampleInspection(withSampleDangerousCargo(plan)));
 }
 
 export function emptyDangerousCargo(): DangerousCargo {
@@ -983,6 +1015,12 @@ export function createBlankLoadPlan(): AirliftPacket {
     savedTitle: "",
     savedSlug: "",
     savedAt: "",
+    shipmentName: "",
+    userName: "",
+    formSlugs: [],
+    submittedAt: "",
+    returnedAt: "",
+    audit: [],
     rows: [emptyRow()],
     bellyWide: [emptyBellyWide()],
     bellyNarrow: [emptyBellyNarrow()],
@@ -1067,7 +1105,14 @@ export function createSeedLoadPlans(): AirliftPacket[] {
 }
 
 export function withSavedForm(plan: AirliftPacket, title: string, slug: string): AirliftPacket {
-  return { ...plan, savedTitle: title, savedSlug: slug, savedAt: new Date().toISOString() };
+  const formSlugs = shipmentFormSlugs(plan);
+  return {
+    ...plan,
+    savedTitle: title,
+    savedSlug: slug,
+    savedAt: new Date().toISOString(),
+    formSlugs: formSlugs.includes(slug) ? formSlugs : [...formSlugs, slug],
+  };
 }
 
 export function formatSavedAt(value: string): string {
@@ -1101,6 +1146,12 @@ export function withLoadPlan(plan: AirliftPacket): AirliftPacket {
     savedTitle: plan.savedTitle ?? "",
     savedSlug: plan.savedSlug ?? "",
     savedAt: plan.savedAt ?? "",
+    shipmentName: plan.shipmentName ?? "",
+    userName: plan.userName ?? "",
+    formSlugs: shipmentFormSlugs(plan),
+    submittedAt: plan.submittedAt ?? "",
+    returnedAt: plan.returnedAt ?? "",
+    audit: shipmentAudit(plan),
     operatingMoment: plan.operatingMoment ?? 0,
     cargoMailWeight: plan.cargoMailWeight ?? 0,
     cargoMailMoment: plan.cargoMailMoment ?? 0,

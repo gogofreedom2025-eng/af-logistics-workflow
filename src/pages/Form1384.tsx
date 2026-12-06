@@ -53,7 +53,6 @@ function TcmdForm({
         title="Transportation Control and Movement Document"
         form="DD Form 1384"
         note="Previous editions may be used."
-        savedAt={plan.savedAt}
       />
       <FormStepper steps={STEPS} step={step} onStep={setStep} />
 

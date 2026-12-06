@@ -17,7 +17,7 @@ const STEPS = [
   { short: "Load Planned By / Loaded By", title: "Load planned by and Loaded by" },
 ];
 
-export function Form4080Stepper() {
+export function Form4080() {
   const { id } = useParams();
   const { getLoadPlan, saveLoadPlan } = useStore();
   const plan = id ? getLoadPlan(id) : undefined;
@@ -53,7 +53,7 @@ export function Form4080Stepper() {
 
   return (
     <div className="page-wrap">
-      <FormBanner title="Load/Sequence Breakdown Worksheet" form="AF Form 4080" savedAt={plan.savedAt} />
+      <FormBanner title="Load/Sequence Breakdown Worksheet" form="AF Form 4080" />
       <FormStepper steps={STEPS.map((item) => item.short)} step={step} onStep={setStep} />
 
       {step === 0 ? (
@@ -284,17 +284,7 @@ export function Form4080Stepper() {
       ) : null}
 
       <StepperFooter step={step} count={STEPS.length} onStep={setStep}>
-        <FormSave
-          className="stepper-save"
-          hint="Complete all required fields to submit."
-          submitDisabled={!plan.missionNumber.trim()}
-          onSave={() => saveLoadPlan(withSavedForm(plan, "AF Form 4080", ""))}
-          onSubmit={
-            step === STEPS.length - 1
-              ? () => saveLoadPlan(withSavedForm(plan, "AF Form 4080", ""))
-              : undefined
-          }
-        />
+        <FormSave className="stepper-save" onSave={() => saveLoadPlan(withSavedForm(plan, "AF Form 4080", ""))} />
       </StepperFooter>
     </div>
   );

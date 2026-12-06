@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { readRecord, writeRecord } from "./db";
+import { DEMO_SHIPMENTS, demoShipments, isDemoShipment } from "../data/demoShipments";
 import { createBlankLoadPlan, withLoadPlan, withStoredPlan } from "../data/loadPlan";
 import type { AirliftPacket } from "../types/loadPlan";
 
@@ -36,7 +37,12 @@ function seedState(): AppState {
 }
 
 function storedPlans(plans: AirliftPacket[] | undefined): AirliftPacket[] {
-  return (plans ?? []).filter((plan) => plan.id !== "lp-c17-sample").map(withStoredPlan);
+  const kept = (plans ?? []).filter((plan) => plan.id !== "lp-c17-sample" && (DEMO_SHIPMENTS || !isDemoShipment(plan.id)));
+  const loaded = kept.map(withStoredPlan);
+  if (!DEMO_SHIPMENTS) return loaded;
+  const demos = demoShipments().map(withStoredPlan);
+  const demoIds = new Set(demos.map((demo) => demo.id));
+  return [...demos, ...loaded.filter((plan) => !demoIds.has(plan.id))];
 }
 
 function readLegacyState(): AppState | undefined {

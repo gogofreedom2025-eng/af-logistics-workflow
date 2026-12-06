@@ -1,4 +1,4 @@
-export type LoadPlanStatus = "draft" | "inspected";
+export type LoadPlanStatus = "draft" | "inspected" | "submitted";
 
 export type InspectionMark = "" | "sat" | "unsat" | "corrected" | "na";
 
@@ -471,6 +471,14 @@ export interface PackingList {
   signature: string;
 }
 
+export interface ShipmentAuditEntry {
+  id: string;
+  kind: "submitted" | "sent-back" | "note";
+  author: string;
+  text: string;
+  at: string;
+}
+
 export interface AirliftPacket {
   id: string;
   status: LoadPlanStatus;
@@ -533,6 +541,12 @@ export interface AirliftPacket {
   savedTitle: string;
   savedSlug: string;
   savedAt: string;
+  shipmentName: string;
+  userName: string;
+  formSlugs: string[];
+  submittedAt: string;
+  returnedAt: string;
+  audit: ShipmentAuditEntry[];
   updatedAt: string;
 }
 

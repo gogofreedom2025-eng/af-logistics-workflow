@@ -97,7 +97,7 @@ function LoadPlanSheet({
 
   return (
     <div className="page-wrap soft-form">
-      <FormBanner title={config.title} form={config.formNumber} savedAt={plan.savedAt} />
+      <FormBanner title={config.title} form={config.formNumber} />
       <FormStepper steps={LOAD_PLAN_STEPS} step={step} onStep={setStep} />
 
       {step === 0 ? (

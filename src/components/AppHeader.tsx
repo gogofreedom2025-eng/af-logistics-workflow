@@ -64,11 +64,6 @@ export function AppHeader() {
             {open ? (
               <ul className="header-menu-list" role="menu">
                 <li role="none">
-                  <NavLink role="menuitem" to="/form-catalog" onClick={() => setOpen(false)}>
-                    Form catalog
-                  </NavLink>
-                </li>
-                <li role="none">
                   <NavLink role="menuitem" to="/saved-data" onClick={() => setOpen(false)}>
                     Saved data
                   </NavLink>

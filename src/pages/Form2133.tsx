@@ -157,7 +157,6 @@ function InspectionForm({
         title="Joint Airlift Inspection Record/Checklist"
         form="DD Form 2133"
         note="(Reference DTR Part III Appendix O For Form Completion)"
-        savedAt={plan.savedAt}
       />
       <FormStepper steps={STEPS} step={step} onStep={setStep} />
       {step === 0 ? (

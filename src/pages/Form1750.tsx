@@ -45,7 +45,7 @@ function PackingListForm({
 
   return (
     <div className="page-wrap soft-form">
-      <FormBanner title="Packing List" form="DD Form 1750" savedAt={plan.savedAt} />
+      <FormBanner title="Packing List" form="DD Form 1750" />
       <FormStepper steps={STEPS} step={step} onStep={setStep} />
 
       {step === 0 ? (
