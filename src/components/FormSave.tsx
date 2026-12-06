@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
 export function FormSave({
   onSave,
@@ -15,7 +16,9 @@ export function FormSave({
   hint?: string;
   className?: string;
 }) {
-  const [saved, setSaved] = useState(false);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [submitted, setSubmitted] = useState(false);
 
   return (
@@ -26,12 +29,36 @@ export function FormSave({
         disabled={disabled}
         onClick={() => {
           onSave();
-          setSaved(true);
+          dialogRef.current?.showModal();
         }}
       >
         Save
       </button>
-      {saved && !disabled ? <span className="saved-note">Saved.</span> : null}
+      <dialog
+        ref={dialogRef}
+        className="save-dialog"
+        onClick={(event) => {
+          if (event.target === dialogRef.current) dialogRef.current?.close();
+        }}
+      >
+        <h2>Saved</h2>
+        <p>Stay on this form, or return to the shipment.</p>
+        <div className="save-dialog-actions">
+          <button type="button" className="usa-button save-button" onClick={() => dialogRef.current?.close()}>
+            Continue editing
+          </button>
+          <button
+            type="button"
+            className="usa-button stepper-next"
+            onClick={() => {
+              dialogRef.current?.close();
+              if (id) navigate(`/shipments/${id}`);
+            }}
+          >
+            Return to shipment
+          </button>
+        </div>
+      </dialog>
       {onSubmit ? (
         <button
           type="button"

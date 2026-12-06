@@ -63,7 +63,7 @@ function AirRequestForm({
 
   return (
     <div className="page-wrap soft-form">
-      <FormBanner title="Military Air Passenger/Cargo Request" form="DD Form 2768" savedAt={plan.savedAt} />
+      <FormBanner title="Military Air Passenger/Cargo Request" form="DD Form 2768" />
 
       <div className="section-card worksheet-sheet sheet-frame worksheet-grid">
         <p className="worksheet-banner">

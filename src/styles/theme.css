@@ -270,6 +270,60 @@ body,
   font-weight: 700;
 }
 
+.shipment-back {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0.85rem 1rem 0;
+}
+
+.shipment-fields {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+  margin: 1.25rem 0;
+}
+
+.shipment-note {
+  margin: 0.35rem 0 0.35rem;
+  color: #565c65;
+  font-size: 0.9rem;
+}
+
+.shipment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.shipment-comments {
+  margin-top: 1.75rem;
+  max-width: 36rem;
+}
+
+.shipment-comments h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.shipment-comment {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.shipment-comment p {
+  margin: 0.35rem 0 0;
+}
+
+.shipment-comment-meta {
+  color: #565c65;
+  font-size: 0.85rem;
+}
+
 .page-kicker {
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -677,7 +731,7 @@ body,
 }
 
 .save-button,
-.stepper-save .submit-button,
+.submit-button,
 .stepper-add,
 .stepper-remove,
 .stepper-nav-button {
@@ -728,17 +782,45 @@ body,
   opacity: 0.45;
 }
 
-.stepper-save .submit-button {
+.save-dialog {
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  max-width: 28rem;
+  color: #1e293b;
+  box-shadow: 0 16px 40px rgba(1, 13, 39, 0.18);
+}
+
+.save-dialog::backdrop {
+  background: rgba(1, 13, 39, 0.45);
+}
+
+.save-dialog h2 {
+  margin: 0 0 0.5rem;
+  color: var(--unclass);
+}
+
+.save-dialog p {
+  margin: 0 0 1.25rem;
+}
+
+.save-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.submit-button {
   background-color: var(--unclass);
 }
 
-.stepper-save .submit-button:hover:not(:disabled),
-.stepper-save .submit-button:focus:not(:disabled) {
+.submit-button:hover:not(:disabled),
+.submit-button:focus:not(:disabled) {
   background-color: #085422;
   color: #fff;
 }
 
-.stepper-save .submit-button:disabled {
+.submit-button:disabled {
   background-color: #8fbfa3;
   color: #fff;
   opacity: 1;
@@ -1516,13 +1598,6 @@ body,
   pointer-events: none;
 }
 
-.form-saved {
-  margin: 0.4rem 0 0;
-  color: #2e8540;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
 .stepper-section {
   margin-top: 1rem;
   margin-bottom: 1rem;
@@ -1725,10 +1800,6 @@ body,
 
 .form-banner {
   margin-bottom: 1rem;
-}
-
-.form-banner .form-saved {
-  margin-bottom: 0;
 }
 
 .soft-form .section-card {

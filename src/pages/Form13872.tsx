@@ -34,7 +34,7 @@ function SpecialHandlingForm({
 
   return (
     <div className="page-wrap soft-form">
-      <FormBanner title="Special Handling Data/Certification" form="DD Form 1387-2" savedAt={plan.savedAt} />
+      <FormBanner title="Special Handling Data/Certification" form="DD Form 1387-2" />
 
       <div className="section-card worksheet-sheet sheet-frame worksheet-grid">
         <div className="worksheet-row label-top">

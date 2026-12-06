@@ -52,7 +52,6 @@ function DangerousCargoForm({
         title="Dangerous Cargo Load List"
         form="DD Form 2776"
         note="(Prescribed by DoD Reg. 4500.9-R)"
-        savedAt={plan.savedAt}
       />
       <FormStepper steps={STEPS} step={step} onStep={setStep} />
 
