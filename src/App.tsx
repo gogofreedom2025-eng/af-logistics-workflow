@@ -1,3 +1,4 @@
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AppHeader } from "./components/AppHeader";
 import { ClassificationBanner } from "./components/ClassificationBanner";
@@ -14,8 +15,10 @@ import { Form2775 } from "./pages/Form2775";
 import { Form2776 } from "./pages/Form2776";
 import { Form4080 } from "./pages/Form4080";
 import { FormCatalog } from "./pages/FormCatalog";
+import { FORM_PREVIEW_ID } from "./data/loadPlan";
+import { useStore } from "./store/Store";
+import { Home } from "./pages/Home";
 import { LoadPlanList } from "./pages/LoadPlanList";
-import { NewShipment } from "./pages/NewShipment";
 import { SavedData } from "./pages/SavedData";
 import { ShipmentPortal } from "./pages/ShipmentPortal";
 
@@ -24,13 +27,96 @@ function Legacy4080Redirect() {
   return <Navigate to={id ? `/load-plans/${id}` : "/"} replace />;
 }
 
+function lockSubmittedControls(root: HTMLElement) {
+  root.querySelectorAll("input, textarea, select").forEach((node) => {
+    if (node instanceof HTMLSelectElement) {
+      node.disabled = true;
+      return;
+    }
+    if (node instanceof HTMLInputElement && (node.type === "checkbox" || node.type === "radio" || node.type === "file")) {
+      node.disabled = true;
+      return;
+    }
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) node.readOnly = true;
+  });
+  root.querySelectorAll("button").forEach((button) => {
+    if (button.closest(".stepper-section, .stepper-nav")) return;
+    button.disabled = true;
+    button.hidden = true;
+  });
+}
+
+function SubmittedFormLock({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const { getLoadPlan } = useStore();
+  const ref = useRef<HTMLDivElement>(null);
+  const match = pathname.match(/^\/load-plans\/([^/]+)/);
+  const id = match?.[1];
+  const plan = id && id !== FORM_PREVIEW_ID ? getLoadPlan(id) : undefined;
+  const locked = Boolean(plan?.submittedAt);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !locked) return;
+    const blockEdit = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.closest(".stepper-section, .stepper-nav, .shipment-back, a")) return;
+      const copyable = target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && !["checkbox", "radio", "file", "button", "submit", "reset", "date", "datetime-local", "time", "month", "week", "color", "range"].includes(target.type));
+      if (copyable && (event.type === "click" || event.type === "keydown")) return;
+      if (event instanceof KeyboardEvent && ["Tab", "Escape", "Home", "End", "PageUp", "PageDown"].includes(event.key)) return;
+      if (event instanceof KeyboardEvent && event.key.startsWith("Arrow")) return;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target instanceof HTMLButtonElement) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    lockSubmittedControls(root);
+    const observer = new MutationObserver(() => lockSubmittedControls(root));
+    observer.observe(root, { childList: true, subtree: true });
+    root.addEventListener("beforeinput", blockEdit, true);
+    root.addEventListener("change", blockEdit, true);
+    root.addEventListener("keydown", blockEdit, true);
+    root.addEventListener("click", blockEdit, true);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("beforeinput", blockEdit, true);
+      root.removeEventListener("change", blockEdit, true);
+      root.removeEventListener("keydown", blockEdit, true);
+      root.removeEventListener("click", blockEdit, true);
+    };
+  }, [locked, pathname]);
+
+  return (
+    <div ref={ref} className={locked ? "form-readonly" : undefined}>
+      {children}
+    </div>
+  );
+}
+
+function PlaceholderPage({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="page-wrap">
+      <h1>{title}</h1>
+      <p>{text}</p>
+    </div>
+  );
+}
+
 function ShipmentBackLink() {
   const { pathname } = useLocation();
   const match = pathname.match(/^\/load-plans\/([^/]+)/);
   if (!match) return null;
+  if (match[1] === "form-preview") {
+    return (
+      <p className="shipment-back">
+        <Link to="/form-catalog">← Back to form catalog</Link>
+      </p>
+    );
+  }
   return (
     <p className="shipment-back">
-      <Link to={`/shipments/${match[1]}`}>Back to shipment</Link>
+      <Link to={`/shipments/${match[1]}`}>← Back to shipment</Link>
     </p>
   );
 }
@@ -44,14 +130,16 @@ export default function App() {
       <ClassificationBanner />
       <AppHeader />
       <main id="main-content">
+        <SubmittedFormLock>
         <ShipmentBackLink />
         <Routes>
-          <Route path="/" element={<LoadPlanList />} />
-          <Route path="/load-plans" element={<LoadPlanList />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/load-plans" element={<Navigate to="/shipments" replace />} />
+          <Route path="/shipments" element={<LoadPlanList />} />
           <Route path="/saved-data" element={<SavedData />} />
-          <Route path="/form-catalog" element={<Navigate to="/" replace />} />
-          <Route path="/shipments/new" element={<NewShipment />} />
-          <Route path="/shipments/:id/catalog" element={<FormCatalog />} />
+          <Route path="/form-catalog" element={<FormCatalog />} />
+          <Route path="/profile" element={<PlaceholderPage title="My profile" text="This page is a placeholder. Profile details will be added with authentication." />} />
+          <Route path="/shipments/new" element={<Navigate to="/shipments" replace />} />
           <Route path="/shipments/:id" element={<ShipmentPortal />} />
           <Route path="/load-plans/:id" element={<Form4080 />} />
           <Route path="/load-plans/:id/4080-stepper" element={<Legacy4080Redirect />} />
@@ -69,6 +157,7 @@ export default function App() {
           <Route path="/load-plans/:id/:step" element={<AirliftStep />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </SubmittedFormLock>
       </main>
       <ClassificationBanner />
     </div>

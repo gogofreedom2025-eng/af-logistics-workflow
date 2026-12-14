@@ -10,7 +10,7 @@ import {
 } from "react";
 import { readRecord, writeRecord } from "./db";
 import { DEMO_SHIPMENTS, demoShipments, isDemoShipment } from "../data/demoShipments";
-import { createBlankLoadPlan, withLoadPlan, withStoredPlan } from "../data/loadPlan";
+import { createBlankLoadPlan, FORM_PREVIEW_ID, withLoadPlan, withStoredPlan } from "../data/loadPlan";
 import type { AirliftPacket } from "../types/loadPlan";
 
 const STORAGE_KEY = "af-lwe-demo-v1";
@@ -39,10 +39,11 @@ function seedState(): AppState {
 function storedPlans(plans: AirliftPacket[] | undefined): AirliftPacket[] {
   const kept = (plans ?? []).filter((plan) => plan.id !== "lp-c17-sample" && (DEMO_SHIPMENTS || !isDemoShipment(plan.id)));
   const loaded = kept.map(withStoredPlan);
-  if (!DEMO_SHIPMENTS) return loaded;
-  const demos = demoShipments().map(withStoredPlan);
+  const demos = DEMO_SHIPMENTS ? demoShipments().map(withStoredPlan) : [];
   const demoIds = new Set(demos.map((demo) => demo.id));
-  return [...demos, ...loaded.filter((plan) => !demoIds.has(plan.id))];
+  const merged = [...demos, ...loaded.filter((plan) => !demoIds.has(plan.id))];
+  if (merged.some((plan) => plan.id === FORM_PREVIEW_ID)) return merged;
+  return [...merged, withStoredPlan({ ...createBlankLoadPlan(), id: FORM_PREVIEW_ID })];
 }
 
 function readLegacyState(): AppState | undefined {

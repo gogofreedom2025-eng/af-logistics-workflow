@@ -473,7 +473,7 @@ export interface PackingList {
 
 export interface ShipmentAuditEntry {
   id: string;
-  kind: "submitted" | "sent-back" | "note";
+  kind: "submitted" | "sent-back" | "note" | "saved" | "picked-up" | "approved";
   author: string;
   text: string;
   at: string;

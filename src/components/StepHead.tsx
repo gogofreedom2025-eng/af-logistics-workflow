@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export function StepHead({ title, text, icon }: { title: string; text: string; icon: ReactNode }) {
+export function StepHead({ title, text, icon }: { title: string; text?: string; icon: ReactNode }) {
   return (
     <div className="mission-head packing-step-head">
       <span className="mission-icon" aria-hidden="true">
@@ -8,7 +8,7 @@ export function StepHead({ title, text, icon }: { title: string; text: string; i
       </span>
       <div>
         <h2>{title}</h2>
-        <p>{text}</p>
+        {text ? <p>{text}</p> : null}
       </div>
     </div>
   );

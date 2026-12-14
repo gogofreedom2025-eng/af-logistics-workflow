@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { FormBanner } from "../components/FormBanner";
 import { FormSave } from "../components/FormSave";
 import { FormStepper, StepperFooter } from "../components/FormStepper";
@@ -7,6 +7,7 @@ import { boxIcon, clipboardIcon, listIcon, signIcon, StepHead } from "../compone
 import { emptyTcmdTrailer, withSavedForm, withTcmd } from "../data/loadPlan";
 import { useStore } from "../store/Store";
 import type { AirliftPacket, Tcmd, TcmdStop, TcmdTrailer } from "../types/loadPlan";
+import { newId } from "../utils/format";
 
 const STEPS = ["Shipment", "In transit", "Receipt", "Trailer"];
 const STOP_NUMBERS = ["25", "26", "27"];
@@ -36,7 +37,9 @@ function TcmdForm({
   saveLoadPlan: (plan: AirliftPacket) => void;
 }) {
   const form = withTcmd(plan.tcmd);
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  const savedForm = () => withSavedForm({ ...plan, tcmd: form }, "DD Form 1384", "tcmd");
   const patch = (partial: Partial<Tcmd>) => saveLoadPlan({ ...plan, tcmd: { ...form, ...partial } });
   const updateStop = (index: number, partial: Partial<TcmdStop>) =>
     patch({
@@ -101,35 +104,17 @@ function TcmdForm({
       ) : null}
 
       {step === 1 ? (
-        <div className="section-card worksheet-sheet sheet-frame">
-          <StepHead title="In transit" text="Enter blocks 25, 26, and 27." icon={listIcon} />
-          {form.stops.map((stop, index) => (
-            <div className="sheet-block worksheet-grid" key={STOP_NUMBERS[index]}>
-              <div className="worksheet-row">
-                <div className="worksheet-cell">
-                  <span className="worksheet-label">{STOP_NUMBERS[index]}.</span>
-                </div>
-              </div>
-              <div className="worksheet-row cols-4">
-                <Field id={`1384-${index}-point`} label="a. Transship point" value={stop.transshipPoint} onChange={(transshipPoint) => updateStop(index, { transshipPoint })} />
-                <Field id={`1384-${index}-rec`} label="b. Date received" type="date" value={stop.dateRec} onChange={(dateRec) => updateStop(index, { dateRec })} />
-                <Field id={`1384-${index}-bay`} label="c. Bay or warehouse" value={stop.bayWhse} onChange={(bayWhse) => updateStop(index, { bayWhse })} />
-                <Field id={`1384-${index}-shpd`} label="d. Date shipped" type="date" value={stop.dateShpd} onChange={(dateShpd) => updateStop(index, { dateShpd })} />
-              </div>
-              <div className="worksheet-row cols-4">
-                <Field id={`1384-${index}-mode`} label="e. Mode carrier" value={stop.modeCarrier} onChange={(modeCarrier) => updateStop(index, { modeCarrier })} />
-                <Field id={`1384-${index}-doc`} label="f. Flight, truck, or voyage document number" value={stop.flightDocNo} onChange={(flightDocNo) => updateStop(index, { flightDocNo })} />
-                <Field id={`1384-${index}-ref`} label="g. Reference" value={stop.ref} onChange={(ref) => updateStop(index, { ref })} />
-                <Field id={`1384-${index}-stow`} label="h. Stow location" value={stop.stowLoc} onChange={(stowLoc) => updateStop(index, { stowLoc })} />
-              </div>
-              <div className="worksheet-row cols-3">
-                <Field id={`1384-${index}-split`} label="i. Split" value={stop.split} onChange={(split) => updateStop(index, { split })} />
-                <Field id={`1384-${index}-cond`} label="j. Condition" value={stop.condition} onChange={(condition) => updateStop(index, { condition })} />
-                <Field id={`1384-${index}-sign`} label="k. Signature-remarks" value={stop.signatureRemarks} onChange={(signatureRemarks) => updateStop(index, { signatureRemarks })} />
-              </div>
+        <>
+          <div className="section-card worksheet-sheet sheet-frame worksheet-grid">
+            <StepHead title="In transit" icon={listIcon} />
+            <StopFields index={0} stop={form.stops[0]} onChange={(partial) => updateStop(0, partial)} />
+          </div>
+          {form.stops.slice(1).map((stop, index) => (
+            <div className="sheet-block worksheet-grid transit-block" key={STOP_NUMBERS[index + 1]}>
+              <StopFields index={index + 1} stop={stop} onChange={(partial) => updateStop(index + 1, partial)} />
             </div>
           ))}
-        </div>
+        </>
       ) : null}
 
       {step === 2 ? (
@@ -189,10 +174,61 @@ function TcmdForm({
       <StepperFooter step={step} count={STEPS.length} onStep={setStep}>
         <FormSave
           className="stepper-save"
-          onSave={() => saveLoadPlan(withSavedForm({ ...plan, tcmd: form }, "DD Form 1384", "tcmd"))}
+          onSave={() =>
+            saveLoadPlan({
+              ...savedForm(),
+              status: "draft",
+              submittedAt: "",
+              returnedAt: "",
+            })
+          }
+          onSubmit={() => {
+            const at = new Date().toISOString();
+            saveLoadPlan({
+              ...savedForm(),
+              status: "submitted",
+              submittedAt: at,
+              returnedAt: "",
+              audit: [...plan.audit, { id: newId("audit"), kind: "submitted", author: plan.userName || "Unknown", text: "", at }],
+            });
+            navigate("/shipments");
+          }}
         />
       </StepperFooter>
     </div>
+  );
+}
+
+function StopFields({
+  index,
+  stop,
+  onChange,
+}: {
+  index: number;
+  stop: TcmdStop;
+  onChange: (partial: Partial<TcmdStop>) => void;
+}) {
+  const block = STOP_NUMBERS[index];
+  return (
+    <>
+      <div className="worksheet-row cols-4">
+        <Field id={`1384-${index}-point`} label={`${block}a. Transship point`} value={stop.transshipPoint} onChange={(transshipPoint) => onChange({ transshipPoint })} />
+        <Field id={`1384-${index}-rec`} label={`${block}b. Date received`} type="date" value={stop.dateRec} onChange={(dateRec) => onChange({ dateRec })} />
+        <Field id={`1384-${index}-bay`} label={`${block}c. Bay or warehouse`} value={stop.bayWhse} onChange={(bayWhse) => onChange({ bayWhse })} />
+        <Field id={`1384-${index}-shpd`} label={`${block}d. Date shipped`} type="date" value={stop.dateShpd} onChange={(dateShpd) => onChange({ dateShpd })} />
+      </div>
+      <div className="worksheet-row cols-4">
+        <Field id={`1384-${index}-mode`} label={`${block}e. Mode carrier`} value={stop.modeCarrier} onChange={(modeCarrier) => onChange({ modeCarrier })} />
+        <Field id={`1384-${index}-doc`} label={`${block}f. Flight, truck, or voyage document number`} value={stop.flightDocNo} onChange={(flightDocNo) => onChange({ flightDocNo })} />
+        <Field id={`1384-${index}-ref`} label={`${block}g. Reference`} value={stop.ref} onChange={(ref) => onChange({ ref })} />
+        <Field id={`1384-${index}-stow`} label={`${block}h. Stow location`} value={stop.stowLoc} onChange={(stowLoc) => onChange({ stowLoc })} />
+      </div>
+      <div className="worksheet-row cols-3">
+        <Field id={`1384-${index}-split`} label={`${block}i. Split`} value={stop.split} onChange={(split) => onChange({ split })} />
+        <Field id={`1384-${index}-cond`} label={`${block}j. Condition`} value={stop.condition} onChange={(condition) => onChange({ condition })} />
+        <Field id={`1384-${index}-sign`} label={`${block}k. Signature-remarks`} value={stop.signatureRemarks} onChange={(signatureRemarks) => onChange({ signatureRemarks })} />
+      </div>
+    </>
   );
 }
 

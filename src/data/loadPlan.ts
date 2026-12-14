@@ -289,7 +289,7 @@ function shipmentAudit(plan: AirliftPacket): ShipmentAuditEntry[] {
   if (!Array.isArray(entries)) return [];
   return entries.map((entry) => ({
     id: entry.id,
-    kind: entry.kind === "submitted" || entry.kind === "note" ? entry.kind : "sent-back",
+    kind: entry.kind === "submitted" || entry.kind === "note" || entry.kind === "saved" || entry.kind === "picked-up" || entry.kind === "approved" ? entry.kind : "sent-back",
     author: entry.author ?? "",
     text: entry.text ?? "",
     at: entry.at ?? "",
@@ -955,6 +955,8 @@ export function withPackingList(value: PackingList | undefined): PackingList {
   };
 }
 
+export const FORM_PREVIEW_ID = "form-preview";
+
 export function createBlankLoadPlan(): AirliftPacket {
   const today = isoToday();
   return {
@@ -1113,6 +1115,43 @@ export function withSavedForm(plan: AirliftPacket, title: string, slug: string):
     savedAt: new Date().toISOString(),
     formSlugs: formSlugs.includes(slug) ? formSlugs : [...formSlugs, slug],
   };
+}
+
+export type ShipmentDisplayStatus = "progress" | "submitted" | "review" | "approved" | "returned";
+
+function latestReviewPickup(plan: AirliftPacket): ShipmentAuditEntry | undefined {
+  if (!plan.submittedAt) return undefined;
+  return [...(plan.audit ?? [])]
+    .filter((entry) => entry.kind === "picked-up" && entry.at >= plan.submittedAt)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+}
+
+export function shipmentDisplayStatus(plan: AirliftPacket): ShipmentDisplayStatus {
+  if (plan.submittedAt) {
+    const pickup = latestReviewPickup(plan);
+    if (pickup?.text.includes("Aerial Port")) return "approved";
+    if (pickup) return "review";
+    return "submitted";
+  }
+  if (plan.returnedAt) return "returned";
+  return "progress";
+}
+
+export function shipmentStatusLabel(status: ShipmentDisplayStatus): string {
+  if (status === "submitted") return "Submitted";
+  if (status === "review") return "In Review";
+  if (status === "approved") return "Approved";
+  if (status === "returned") return "Changes requested";
+  return "In progress";
+}
+
+export function shipmentAssignee(plan: AirliftPacket): string {
+  const status = shipmentDisplayStatus(plan);
+  if (status === "review" || status === "approved") {
+    const pickup = latestReviewPickup(plan);
+    if (pickup?.author) return pickup.author;
+  }
+  return plan.userName ?? "";
 }
 
 export function formatSavedAt(value: string): string {
