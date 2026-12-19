@@ -18,6 +18,7 @@ import { FormCatalog } from "./pages/FormCatalog";
 import { FORM_PREVIEW_ID } from "./data/loadPlan";
 import { useStore } from "./store/Store";
 import { Home } from "./pages/Home";
+import { Profile } from "./pages/Profile";
 import { LoadPlanList } from "./pages/LoadPlanList";
 import { SavedData } from "./pages/SavedData";
 import { ShipmentPortal } from "./pages/ShipmentPortal";
@@ -94,15 +95,6 @@ function SubmittedFormLock({ children }: { children: ReactNode }) {
   );
 }
 
-function PlaceholderPage({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="page-wrap">
-      <h1>{title}</h1>
-      <p>{text}</p>
-    </div>
-  );
-}
-
 function ShipmentBackLink() {
   const { pathname } = useLocation();
   const match = pathname.match(/^\/load-plans\/([^/]+)/);
@@ -138,7 +130,7 @@ export default function App() {
           <Route path="/shipments" element={<LoadPlanList />} />
           <Route path="/saved-data" element={<SavedData />} />
           <Route path="/form-catalog" element={<FormCatalog />} />
-          <Route path="/profile" element={<PlaceholderPage title="My profile" text="This page is a placeholder. Profile details will be added with authentication." />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/shipments/new" element={<Navigate to="/shipments" replace />} />
           <Route path="/shipments/:id" element={<ShipmentPortal />} />
           <Route path="/load-plans/:id" element={<Form4080 />} />

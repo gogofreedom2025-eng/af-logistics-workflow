@@ -17,7 +17,7 @@ function activityLabel(entry: ShipmentAuditEntry): string {
   if (entry.kind === "saved") return "Form saved";
   if (entry.kind === "picked-up") return entry.text.includes("Aerial Port") ? "Assigned to" : "Picked up for review";
   if (entry.kind === "approved") return "Approved and sent to Aerial Port";
-  return "Changes requested";
+  return "Changes Requested";
 }
 
 function ActivityIcon({ kind }: { kind: ShipmentAuditEntry["kind"] }) {

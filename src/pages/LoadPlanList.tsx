@@ -32,10 +32,10 @@ type ShipmentFilter = "all" | ShipmentDisplayStatus | "approved";
 
 const FILTERS: { id: ShipmentFilter; label: string }[] = [
   { id: "all", label: "All shipments" },
-  { id: "progress", label: "In progress" },
+  { id: "progress", label: "In Progress" },
   { id: "submitted", label: "Submitted" },
   { id: "review", label: "In Review" },
-  { id: "returned", label: "Changes requested" },
+  { id: "returned", label: "Changes Requested" },
   { id: "approved", label: "Approved" },
 ];
 
