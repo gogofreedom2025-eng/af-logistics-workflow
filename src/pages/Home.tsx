@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import aircraft from "../assets/c17.png";
 
 export function Home() {
@@ -9,6 +10,12 @@ export function Home() {
           <p className="home-name">Capacity Optimization, Mobility Planning &amp; Allocation Support System</p>
           <span className="home-rule" />
           <p>Plan military shipments, prepare movement documentation, and coordinate the review and approval process within a single, centralized application.</p>
+          <Link className="home-shipments" to="/shipments">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 13.2 21 4.5l-7.2 15.2-2.4-5.2L3 13.2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+            My shipments
+          </Link>
         </div>
         <div className="home-stage">
           <img className="home-aircraft" src={aircraft} alt="Military transport aircraft" />

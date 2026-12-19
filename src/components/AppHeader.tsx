@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import compassLogo from "../assets/compass_logo.jpg";
 import { clearDatabase } from "../store/db";
+import { applyTheme, readTheme } from "../theme";
 
 const MENU_ITEMS = [
   {
@@ -15,11 +16,10 @@ const MENU_ITEMS = [
   },
 ];
 
-function BoxIcon() {
+function PlaneIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 8.5 12 4.5l8 4v7l-8 4-8-4v-7z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M4 8.5 12 12.5l8-4M12 12.5V19.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M3 13.2 21 4.5l-7.2 15.2-2.4-5.2L3 13.2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -58,6 +58,29 @@ function TrashIcon() {
   );
 }
 
+function MoonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15.5 3.2a8.2 8.2 0 1 0 5.3 12.6A7 7 0 0 1 15.5 3.2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function CheckIcon() {
   return (
     <svg className="header-menu-check" viewBox="0 0 24 24" aria-hidden="true">
@@ -68,6 +91,7 @@ function CheckIcon() {
 
 export function AppHeader() {
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(() => readTheme() === "dark");
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -131,7 +155,7 @@ export function AppHeader() {
                 </div>
                 <p className="header-menu-label">Navigation</p>
                 <NavLink role="menuitem" to="/shipments" end onClick={() => setOpen(false)}>
-                  <BoxIcon />
+                  <PlaneIcon />
                   My shipments
                   <CheckIcon />
                 </NavLink>
@@ -140,6 +164,18 @@ export function AppHeader() {
                   <PersonIcon />
                   My profile
                 </NavLink>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    const next = dark ? "light" : "dark";
+                    applyTheme(next);
+                    setDark(next === "dark");
+                  }}
+                >
+                  {dark ? <SunIcon /> : <MoonIcon />}
+                  {dark ? "Light mode" : "Dark mode"}
+                </button>
                 <p className="header-menu-label">Demo tools</p>
                 <NavLink role="menuitem" to="/form-catalog" onClick={() => setOpen(false)}>
                   <CatalogIcon />

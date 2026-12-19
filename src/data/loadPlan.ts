@@ -1141,8 +1141,8 @@ export function shipmentStatusLabel(status: ShipmentDisplayStatus): string {
   if (status === "submitted") return "Submitted";
   if (status === "review") return "In Review";
   if (status === "approved") return "Approved";
-  if (status === "returned") return "Changes requested";
-  return "In progress";
+  if (status === "returned") return "Changes Requested";
+  return "In Progress";
 }
 
 export function shipmentAssignee(plan: AirliftPacket): string {
