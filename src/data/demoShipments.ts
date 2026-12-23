@@ -11,7 +11,9 @@ export function isDemoShipment(id: string): boolean {
 export function demoShipments(): AirliftPacket[] {
   const inProgress = createBlankLoadPlan();
   const submitted = createBlankLoadPlan();
+  const submittedTwo = createBlankLoadPlan();
   const review = createBlankLoadPlan();
+  const reviewTwo = createBlankLoadPlan();
   const returned = createBlankLoadPlan();
   const port = createBlankLoadPlan();
 
@@ -126,6 +128,48 @@ export function demoShipments(): AirliftPacket[] {
       },
     },
     {
+      ...submittedTwo,
+      id: "demo-submitted-2",
+      shipmentName: "Little Rock to Mildenhall",
+      userName: "Avery North",
+      formSlugs: ["tcmd"],
+      status: "submitted",
+      savedTitle: "DD Form 1384",
+      savedSlug: "tcmd",
+      savedAt: "2026-12-16T14:20:00.000Z",
+      submittedAt: "2026-12-16T15:40:00.000Z",
+      updatedAt: "2026-12-16T15:40:00.000Z",
+      audit: [
+        {
+          id: "demo-audit-submitted-2-save",
+          kind: "saved",
+          author: "Avery North",
+          text: "",
+          at: "2026-12-16T14:20:00.000Z",
+        },
+        {
+          id: "demo-audit-submitted-2",
+          kind: "submitted",
+          author: "Avery North",
+          text: "",
+          at: "2026-12-16T15:40:00.000Z",
+        },
+      ],
+      tcmd: {
+        ...emptyTcmd(),
+        docId: "FB820",
+        consignor: "19 AW",
+        commodity: "Aircraft parts",
+        poe: "Little Rock Air Force Base",
+        pod: "RAF Mildenhall, England",
+        mode: "A",
+        tcn: "FB0194403X0006XXX",
+        consignee: "Mildenhall",
+        pieces: "3",
+        weight: "1260",
+      },
+    },
+    {
       ...review,
       id: "demo-in-review",
       shipmentName: "Charleston to Ramstein",
@@ -172,6 +216,55 @@ export function demoShipments(): AirliftPacket[] {
         consignee: "Ramstein",
         pieces: "4",
         weight: "1800",
+      },
+    },
+    {
+      ...reviewTwo,
+      id: "demo-in-review-2",
+      shipmentName: "Dyess to Kadena",
+      userName: "Avery North",
+      formSlugs: ["tcmd"],
+      status: "submitted",
+      savedTitle: "DD Form 1384",
+      savedSlug: "tcmd",
+      savedAt: "2026-12-15T16:10:00.000Z",
+      submittedAt: "2026-12-15T17:30:00.000Z",
+      updatedAt: "2026-12-16T18:10:00.000Z",
+      audit: [
+        {
+          id: "demo-audit-review-2-save",
+          kind: "saved",
+          author: "Avery North",
+          text: "",
+          at: "2026-12-15T16:10:00.000Z",
+        },
+        {
+          id: "demo-audit-review-2-submitted",
+          kind: "submitted",
+          author: "Avery North",
+          text: "",
+          at: "2026-12-15T17:30:00.000Z",
+        },
+        {
+          id: "demo-audit-review-2-pickup",
+          kind: "picked-up",
+          author: "Jamie East",
+          text: "Service Validator, Traffic Management Office",
+          at: "2026-12-16T18:10:00.000Z",
+        },
+      ],
+      tcmd: {
+        ...emptyTcmd(),
+        docId: "FB830",
+        consignor: "7 BW",
+        commodity: "Support equipment",
+        poe: "Dyess Air Force Base",
+        pod: "Kadena Air Base, Japan",
+        mode: "A",
+        tcn: "FB0074403X0007XXX",
+        consignee: "Kadena",
+        pieces: "2",
+        weight: "980",
       },
     },
     {

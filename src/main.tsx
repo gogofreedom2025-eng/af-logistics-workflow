@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
 import { StoreProvider } from "./store/Store.tsx";
 import { applyTheme, readTheme } from "./theme.ts";
+import { UserProvider } from "./userContext.tsx";
 import "./styles/theme.css";
 
 applyTheme(readTheme());
@@ -14,7 +15,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter basename={base}>
       <StoreProvider>
-        <App />
+        <UserProvider>
+          <App />
+        </UserProvider>
       </StoreProvider>
     </BrowserRouter>
   </StrictMode>,

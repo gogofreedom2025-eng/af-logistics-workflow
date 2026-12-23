@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import compassLogo from "../assets/compass_logo.jpg";
 import { clearDatabase } from "../store/db";
 import { applyTheme, readTheme } from "../theme";
+import { DEMO_USERS, type DemoUserId } from "../user";
+import { useDemoUser } from "../userContext";
 
 const MENU_ITEMS = [
   {
@@ -92,6 +94,8 @@ function CheckIcon() {
 export function AppHeader() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(() => readTheme() === "dark");
+  const { user, setUserId } = useDemoUser();
+  const navigate = useNavigate();
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -134,11 +138,11 @@ export function AppHeader() {
               onClick={() => setOpen((value) => !value)}
             >
               <span className="header-avatar" aria-hidden="true">
-                AN
+                {user.initials}
               </span>
               <span className="header-account-name">
-                Avery North
-                <span>Shipment Manager</span>
+                {user.name}
+                <span>{user.role}</span>
               </span>
               <span className="header-menu-caret" aria-hidden="true" />
             </button>
@@ -146,17 +150,17 @@ export function AppHeader() {
               <div className="header-menu-list" role="menu">
                 <div className="header-menu-identity">
                   <span className="header-avatar" aria-hidden="true">
-                    AN
+                    {user.initials}
                   </span>
                   <span className="header-account-name">
-                    Avery North
-                    <span>Shipment Manager</span>
+                    {user.name}
+                    <span>{user.role}</span>
                   </span>
                 </div>
                 <p className="header-menu-label">Navigation</p>
-                <NavLink role="menuitem" to="/shipments" end onClick={() => setOpen(false)}>
+                <NavLink role="menuitem" to={user.homePath} end onClick={() => setOpen(false)}>
                   <PlaneIcon />
-                  My shipments
+                  {user.homeLabel}
                   <CheckIcon />
                 </NavLink>
                 <p className="header-menu-label">Account</p>
@@ -177,6 +181,22 @@ export function AppHeader() {
                   {dark ? "Light mode" : "Dark mode"}
                 </button>
                 <p className="header-menu-label">Demo tools</p>
+                {(Object.keys(DEMO_USERS) as DemoUserId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="menuitem"
+                    className={user.id === id ? "is-selected" : undefined}
+                    onClick={() => {
+                      setUserId(id);
+                      if (id === "avery") navigate("/shipments");
+                    }}
+                  >
+                    <PersonIcon />
+                    {DEMO_USERS[id].name}
+                    <CheckIcon />
+                  </button>
+                ))}
                 <NavLink role="menuitem" to="/form-catalog" onClick={() => setOpen(false)}>
                   <CatalogIcon />
                   Form catalog
