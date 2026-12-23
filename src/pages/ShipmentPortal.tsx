@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { shipmentAssignee, shipmentDisplayStatus, shipmentStatusLabel } from "../data/loadPlan";
 import { useStore } from "../store/Store";
+import { useDemoUser } from "../userContext";
 import { PACKET_STEPS, stepPath, type ShipmentAuditEntry } from "../types/loadPlan";
 import { newId } from "../utils/format";
 
@@ -56,14 +57,29 @@ export function ShipmentPortal() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getLoadPlan, saveLoadPlan } = useStore();
+  const { user } = useDemoUser();
   const plan = id ? getLoadPlan(id) : undefined;
   const [note, setNote] = useState("");
+  let listPath = user.homePath;
+  let listLabel = "My shipments";
+  if (user.id === "jamie") {
+    listPath = "/tmo";
+    listLabel = "Review queue";
+    if (plan && shipmentDisplayStatus(plan) === "submitted") {
+      listPath = "/tmo/submitted";
+      listLabel = "Awaiting Review";
+    }
+    if (plan && shipmentDisplayStatus(plan) === "returned") {
+      listPath = "/tmo/changes";
+      listLabel = "Changes Requested";
+    }
+  }
 
   if (!plan) {
     return (
       <div className="page-wrap">
         <h1>Shipment not found</h1>
-        <Link to="/shipments">Back to my shipments</Link>
+        <Link to={listPath}>Back to {listLabel.toLowerCase()}</Link>
       </div>
     );
   }
@@ -82,7 +98,7 @@ export function ShipmentPortal() {
     <div className="page-wrap">
       <div className="movement">
         <p className="movement-crumb">
-          <Link to="/shipments">← My shipments</Link>
+          <Link to={listPath}>← {listLabel}</Link>
           <span aria-hidden="true"> / </span>
           Movement details
         </p>
@@ -203,6 +219,32 @@ export function ShipmentPortal() {
             Submit for review
           </button>
         )}
+
+        {user.id === "jamie" && statusKey === "submitted" ? (
+          <button
+            type="button"
+            className="movement-assign"
+            onClick={() => {
+              const at = new Date().toISOString();
+              saveLoadPlan({
+                ...plan,
+                updatedAt: at,
+                audit: [
+                  ...plan.audit,
+                  {
+                    id: newId("audit"),
+                    kind: "picked-up",
+                    author: user.name,
+                    text: "Service Validator, Traffic Management Office",
+                    at,
+                  },
+                ],
+              });
+            }}
+          >
+            Assign to Me
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ const FILTERS: { id: ShipmentFilter; label: string }[] = [
   { id: "all", label: "All shipments" },
   { id: "progress", label: "In Progress" },
   { id: "submitted", label: "Submitted" },
-  { id: "review", label: "In Review" },
+  { id: "review", label: "Under Review" },
   { id: "returned", label: "Changes Requested" },
   { id: "approved", label: "Approved" },
 ];

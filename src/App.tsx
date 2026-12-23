@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AppHeader } from "./components/AppHeader";
 import { ClassificationBanner } from "./components/ClassificationBanner";
+import { SideNav } from "./components/SideNav";
 import { AircraftLoadPlanForm } from "./pages/AircraftLoadPlan";
 import { AirliftStep } from "./pages/AirliftStep";
 import { Form1384 } from "./pages/Form1384";
@@ -19,9 +20,25 @@ import { FORM_PREVIEW_ID } from "./data/loadPlan";
 import { useStore } from "./store/Store";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
+import { Tmo } from "./pages/Tmo";
+import { TmoChanges } from "./pages/TmoChanges";
+import { TmoSubmitted } from "./pages/TmoSubmitted";
+import { useDemoUser } from "./userContext";
 import { LoadPlanList } from "./pages/LoadPlanList";
 import { SavedData } from "./pages/SavedData";
 import { ShipmentPortal } from "./pages/ShipmentPortal";
+
+function ShipmentsRoute() {
+  const { user } = useDemoUser();
+  if (user.id === "jamie") return <Navigate to="/tmo" replace />;
+  return <LoadPlanList />;
+}
+
+function TmoRoute({ children }: { children: ReactNode }) {
+  const { user } = useDemoUser();
+  if (user.id !== "jamie") return <Navigate to="/shipments" replace />;
+  return children;
+}
 
 function Legacy4080Redirect() {
   const { id } = useParams();
@@ -122,12 +139,18 @@ export default function App() {
       <ClassificationBanner />
       <AppHeader />
       <main id="main-content">
+        <div className="app-body">
+        <SideNav />
+        <div className="app-content">
         <SubmittedFormLock>
         <ShipmentBackLink />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/load-plans" element={<Navigate to="/shipments" replace />} />
-          <Route path="/shipments" element={<LoadPlanList />} />
+          <Route path="/shipments" element={<ShipmentsRoute />} />
+          <Route path="/tmo" element={<TmoRoute><Tmo /></TmoRoute>} />
+          <Route path="/tmo/submitted" element={<TmoRoute><TmoSubmitted /></TmoRoute>} />
+          <Route path="/tmo/changes" element={<TmoRoute><TmoChanges /></TmoRoute>} />
           <Route path="/saved-data" element={<SavedData />} />
           <Route path="/form-catalog" element={<FormCatalog />} />
           <Route path="/profile" element={<Profile />} />
@@ -150,6 +173,8 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </SubmittedFormLock>
+        </div>
+        </div>
       </main>
       <ClassificationBanner />
     </div>
